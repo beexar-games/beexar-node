@@ -82,16 +82,30 @@ export interface LedgerState {
   freespins_issues: Record<string, StoredFreespinsIssue>
 }
 
+export interface InMemoryWalletOptions {
+  /**
+   * Test hook for the example server: open an account the first time a
+   * callback names it, in that callback's currency, with this balance. Without
+   * it an unknown account is refused with api_code 101, as a real wallet must.
+   */
+  openingBalance?: string
+}
+
 export class InMemoryWallet implements WalletHandler {
   private readonly accounts = new Map<string, { currency: string; balance: Money; betLimited: boolean }>()
   private readonly transactions = new Map<string, StoredTransaction>()
   private readonly tombstones = new Set<string>()
   private readonly freespinsIssues = new Map<string, StoredFreespinsIssue>()
   private readonly rounds = new Map<string, string>()
+  private readonly openingBalance: Money | null
   private nextTx: number
   private nextRound = 1
 
-  constructor(state: LedgerState = { accounts: {}, transactions: {}, tombstones: [], freespins_issues: {} }) {
+  constructor(
+    state: LedgerState = { accounts: {}, transactions: {}, tombstones: [], freespins_issues: {} },
+    options: InMemoryWalletOptions = {},
+  ) {
+    this.openingBalance = options.openingBalance === undefined ? null : Money.parse(options.openingBalance)
     for (const [id, a] of Object.entries(state.accounts)) {
       this.accounts.set(id, {
         currency: a.currency,
@@ -138,13 +152,13 @@ export class InMemoryWallet implements WalletHandler {
   // ------------------------------------------------------------------ /balance
 
   balance(req: BalanceRequest): BalanceResult {
-    return { balance: this.account(req.account_id).balance }
+    return { balance: this.account(req.account_id, req.currency).balance }
   }
 
   // ------------------------------------------------------------------- /betwin
 
   betWin(req: BetWinRequest): BetWinResult {
-    const account = this.account(req.account_id)
+    const account = this.account(req.account_id, req.currency)
     const balanceBefore = account.balance
 
     // Everything is computed against a working copy first. Nothing touches the
@@ -213,7 +227,7 @@ export class InMemoryWallet implements WalletHandler {
   // ----------------------------------------------------------------- /rollback
 
   rollback(req: RollbackRequest): RollbackResult {
-    const account = this.account(req.account_id)
+    const account = this.account(req.account_id, req.currency)
     let running = account.balance
     let replayedBalance: Money | null = null
     let changed = false
@@ -265,7 +279,7 @@ export class InMemoryWallet implements WalletHandler {
   finish(req: FinishRequest): FinishResult {
     // Nothing to settle: the round's money already moved through /betwin.
     // Answering the current balance and staying idempotent is the whole job.
-    return { balance: this.account(req.account_id).balance }
+    return { balance: this.account(req.account_id, req.currency).balance }
   }
 
   // --------------------------------------------------------- freespins issue
@@ -315,7 +329,7 @@ export class InMemoryWallet implements WalletHandler {
 
     // 3. Credit, and record the answer with the issue — one transaction in a
     //    real ledger, like everything else here. Zero is a valid result.
-    const account = this.account(issue.account_id)
+    const account = this.account(issue.account_id, issue.currency)
     account.balance = account.balance.add(req.amount)
     issue.status = 'finished'
     issue.amount = req.amount.toString()
@@ -325,8 +339,12 @@ export class InMemoryWallet implements WalletHandler {
 
   // -------------------------------------------------------------------- utils
 
-  private account(accountId: string): { currency: string; balance: Money; betLimited: boolean } {
-    const a = this.accounts.get(accountId)
+  private account(accountId: string, currency: string): { currency: string; balance: Money; betLimited: boolean } {
+    let a = this.accounts.get(accountId)
+    if (!a && this.openingBalance !== null) {
+      a = { currency, balance: this.openingBalance, betLimited: false }
+      this.accounts.set(accountId, a)
+    }
     if (!a) throw WalletError.invalidPlayer(`unknown account ${accountId}`)
     return a
   }

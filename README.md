@@ -92,7 +92,8 @@ app.listen(8080)
 Then point the four callback URLs in the backoffice at
 `https://your-host/wallet/{balance,betwin,rollback,finish}` and run the
 [Integration Test Game](https://docs.beexar.com/guides/testing/) — 29 scenarios
-against your implementation.
+against your implementation, launched with `game: "integration-test"` while
+your casino is in test mode.
 
 A complete, correct wallet you can read in one sitting:
 [`examples/inmemory-wallet.ts`](./examples/inmemory-wallet.ts).
@@ -144,7 +145,8 @@ throw WalletError.invalidPlayer()                    // 400 / api_code 101
 Codes 100, 105 and 106 **must** carry the player's balance, so those
 constructors take it as a required argument — there is no way to build one
 without it. Anything else you throw becomes an opaque 500 and your message never
-leaves the process.
+leaves the process — except a `TypeError`, which the SDK re-throws as a
+programming error.
 
 ## The boundary
 
@@ -182,7 +184,7 @@ await beexar.issueFreespins({
   games: ['dice'],
   freespins_quantity: 10,
   bet_level: 1,
-  valid_until: '2026-12-01T00:00:00Z', // UTC, at most one month ahead
+  valid_until: new Date(Date.now() + 7 * 86400e3).toISOString().replace(/\.\d{3}Z$/, 'Z'), // UTC, at most one month ahead
   account: { id: 'player_123', currency: 'EUR' },
 })
 // The player launches the game as usual (launchReal) and finds them there.

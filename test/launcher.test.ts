@@ -86,7 +86,7 @@ describe('Client.listGames', () => {
 describe('Client freespins calls', () => {
   const issue = {
     issue_id: 'fs-1',
-    games: ['dice', 'plinko'],
+    games: ['dice', 'crash'],
     freespins_quantity: 10,
     bet_level: 2,
     valid_until: '2026-11-30T12:00:00Z',

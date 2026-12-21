@@ -50,6 +50,7 @@ export interface BalanceRequest {
     game_id: string;
     // (undocumented)
     session_id?: string;
+    session_payload?: string;
 }
 
 // @public (undocumented)
@@ -108,6 +109,7 @@ export interface BetWinRequest {
     round_id: string;
     // (undocumented)
     session_id?: string;
+    session_payload?: string;
     transactions: BetWinTransaction[];
 }
 
@@ -205,6 +207,7 @@ export interface FinishRequest {
     // (undocumented)
     round_id: string;
     session_id?: string;
+    session_payload?: string;
 }
 
 // @public (undocumented)
@@ -459,6 +462,7 @@ export interface RollbackRequest {
     round_id_provider: string;
     // (undocumented)
     session_id?: string;
+    session_payload?: string;
     // (undocumented)
     transactions: RollbackTransaction[];
 }

@@ -35,6 +35,8 @@ export interface BalanceRequest {
   currency: string
   game_id: string
   session_id?: string
+  /** Echo of the launch request's `session_payload`; absent when the launch sent none. */
+  session_payload?: string
 }
 
 export interface BalanceResult {
@@ -61,6 +63,8 @@ export interface BetWinRequest {
   /** In request order. Apply them in this order, atomically. */
   transactions: BetWinTransaction[]
   session_id?: string
+  /** Echo of the launch request's `session_payload`; absent when the launch sent none. */
+  session_payload?: string
 }
 
 export interface BetWinTransactionResult {
@@ -107,6 +111,8 @@ export interface RollbackRequest {
   finished: boolean
   transactions: RollbackTransaction[]
   session_id?: string
+  /** Echo of the launch request's `session_payload`; absent when the launch sent none. */
+  session_payload?: string
 }
 
 export interface RollbackTransactionResult {
@@ -129,6 +135,8 @@ export interface FinishRequest {
   round_id: string
   /** `/finish` carries no `game_id`. */
   session_id?: string
+  /** Echo of the launch request's `session_payload`; absent when the launch sent none. */
+  session_payload?: string
 }
 
 export interface FinishResult {

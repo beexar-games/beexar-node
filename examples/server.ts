@@ -1,13 +1,19 @@
 /**
  * A complete Beexar wallet integration in one file.
  *
- *   node --experimental-strip-types examples/server.ts
- *   BEEXAR_API_SECRET=... node dist/examples/server.js
+ *   BEEXAR_API_SECRET=... npx tsx examples/server.ts
  *
  * Point the four callback URLs in the backoffice at
  * http://<host>/wallet/{balance,betwin,rollback,finish} and run the Integration
- * Test Game against it. If you issue freespins, point the freespins finish URL
- * at http://<host>/wallet/freespins/finish as well.
+ * Test Game against it: game "integration-test", while the casino is in test
+ * mode. The first callback for a player opens their account with 1000.00 in
+ * the currency it carries, so the game can be launched with any player.
+ *
+ * For the freespins test, point the freespins finish URL at
+ * http://<host>/wallet/freespins/finish as well, and start the server with the
+ * issue you are about to send,
+ * BEEXAR_FREESPINS_ISSUE=<issue_id>:<player>:<currency> — /freespins/finish
+ * names only the issue, so it has to be recorded before its result arrives.
  */
 import { createServer } from 'node:http'
 import { WalletServer } from '@beexar/sdk'
@@ -20,12 +26,20 @@ if (!apiSecret) {
   process.exit(1)
 }
 
-const wallet = new InMemoryWallet({
-  accounts: { player_1: { currency: 'EUR', balance: '1000.00' } },
-  transactions: {},
-  tombstones: [],
-  freespins_issues: {},
-})
+const wallet = new InMemoryWallet(
+  { accounts: {}, transactions: {}, tombstones: [], freespins_issues: {} },
+  { openingBalance: '1000.00' },
+)
+
+const freespinsIssue = process.env['BEEXAR_FREESPINS_ISSUE']
+if (freespinsIssue) {
+  const [issueId, accountId, currency, ...rest] = freespinsIssue.split(':')
+  if (!issueId || !accountId || !currency || rest.length > 0) {
+    console.error('BEEXAR_FREESPINS_ISSUE must be <issue_id>:<player>:<currency>')
+    process.exit(1)
+  }
+  wallet.recordFreespinsIssue(issueId, accountId, currency)
+}
 
 const server = new WalletServer(wallet, { apiSecret })
 const port = Number(process.env['PORT'] ?? 8080)

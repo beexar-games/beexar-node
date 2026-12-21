@@ -96,11 +96,13 @@ function parseAmount(raw: unknown, path: string): Money {
 
 function parseBalanceRequest(body: Record<string, unknown>): BalanceRequest {
   const sessionId = optionalString(body, 'session_id')
+  const sessionPayload = optionalString(body, 'session_payload')
   return {
     account_id: requireString(body, 'account_id'),
     currency: requireCurrency(body),
     game_id: requireString(body, 'game_id'),
     ...(sessionId !== undefined ? { session_id: sessionId } : {}),
+    ...(sessionPayload !== undefined ? { session_payload: sessionPayload } : {}),
   }
 }
 
@@ -120,6 +122,7 @@ function parseBetWinRequest(body: Record<string, unknown>): BetWinRequest {
   })
 
   const sessionId = optionalString(body, 'session_id')
+  const sessionPayload = optionalString(body, 'session_payload')
   return {
     account_id: requireString(body, 'account_id'),
     currency: requireCurrency(body),
@@ -128,6 +131,7 @@ function parseBetWinRequest(body: Record<string, unknown>): BetWinRequest {
     finished: requireBool(body, 'finished', false),
     transactions,
     ...(sessionId !== undefined ? { session_id: sessionId } : {}),
+    ...(sessionPayload !== undefined ? { session_payload: sessionPayload } : {}),
   }
 }
 
@@ -147,6 +151,7 @@ function parseRollbackRequest(body: Record<string, unknown>): RollbackRequest {
   })
 
   const sessionId = optionalString(body, 'session_id')
+  const sessionPayload = optionalString(body, 'session_payload')
   return {
     account_id: requireString(body, 'account_id'),
     currency: requireCurrency(body),
@@ -157,16 +162,19 @@ function parseRollbackRequest(body: Record<string, unknown>): RollbackRequest {
     finished: requireBool(body, 'finished', false),
     transactions,
     ...(sessionId !== undefined ? { session_id: sessionId } : {}),
+    ...(sessionPayload !== undefined ? { session_payload: sessionPayload } : {}),
   }
 }
 
 function parseFinishRequest(body: Record<string, unknown>): FinishRequest {
   const sessionId = optionalString(body, 'session_id')
+  const sessionPayload = optionalString(body, 'session_payload')
   return {
     account_id: requireString(body, 'account_id'),
     currency: requireCurrency(body),
     round_id: requireString(body, 'round_id'),
     ...(sessionId !== undefined ? { session_id: sessionId } : {}),
+    ...(sessionPayload !== undefined ? { session_payload: sessionPayload } : {}),
   }
 }
 

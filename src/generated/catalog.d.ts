@@ -117,11 +117,41 @@ export interface components {
             /**
              * @description Preloader logo: an absolute URL or a storage key the client
              *     prefixes with `CDN_URL` (mirrors the frontend `resolveURL`).
-             *     Omitted when the game ships no logo and none is configured.
+             *     Omitted when the game ships no logo and none is configured. It is
+             *     the logo's universal file (PNG, JPEG or SVG), the one every
+             *     browser decodes.
              *
              * @example brand/splash.png
              */
             logoUrl?: string;
+            /** @description The same logo in lighter encodings, each sized for one screen tier
+             *     (the delivered sources of the logo's theme variant). The client
+             *     offers them to the browser before `logoUrl`: this screen's tier
+             *     first, then the other, each lightest first. A browser that decodes
+             *     none of them takes `logoUrl`. Omitted when the logo has none, such
+             *     as a game's bundled default.
+             *      */
+            logoSources?: components["schemas"]["PreloaderLogoSource"][];
+        };
+        /** @description One alternative file of the preloader logo. */
+        PreloaderLogoSource: {
+            /**
+             * @description An absolute URL or a storage key, resolved like `logoUrl`.
+             * @example brand/splash.webp
+             */
+            url: string;
+            /**
+             * @description The file's encoding.
+             * @example image/webp
+             */
+            mime: string;
+            /**
+             * @description The screen class the file is sized for: `mobile` when the short
+             *     side of the screen holds at most 600 device pixels.
+             *
+             * @enum {string}
+             */
+            tier: "desktop" | "mobile";
         };
         GameImage: {
             /**
@@ -165,14 +195,16 @@ export interface components {
              */
             identifier: string;
             /**
-             * @description Game type (rgs = a game served by the RGS engine)
+             * @description Game type: `rgs` for Candy Cash and Mine Cash, `testgame` for the Integration Test Game, listed only while the casino is in test mode
+             *
              * @example dice
              * @enum {string}
              */
-            category: "dice" | "plinko" | "crash" | "rgs";
+            category: "dice" | "plinko" | "crash" | "rgs" | "testgame";
             /**
-             * @description Operator slug
-             * @example casinoxyz
+             * @description `test` for the Integration Test Game, `basic` for a game every casino has, otherwise the slug of the casino that owns the game
+             *
+             * @example basic
              */
             feature_group: string;
             /**
@@ -186,7 +218,7 @@ export interface components {
              * @example high
              * @enum {string}
              */
-            volatility_rating: "low" | "medium" | "high" | "very_high";
+            volatility_rating: "low" | "medium" | "high";
             /** @description Whether the game has its own in-game free spins (a game feature, not the operator Freespins API)
              *      */
             has_freespins: boolean;

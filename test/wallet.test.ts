@@ -125,6 +125,60 @@ describe('validation', () => {
     expect(out.status).toBe(200)
     expect(seen).toBe('')
   })
+
+  it("hands the handler the launch's session_payload on all four callbacks, and nothing when absent", async () => {
+    const seen: Record<string, string | undefined> = {}
+    const s = new WalletServer(
+      stub({
+        balance: (req) => {
+          seen['/balance'] = req.session_payload
+          return { balance: Money.parse('10.00') }
+        },
+        betWin: (req) => {
+          seen['/betwin'] = req.session_payload
+          return {
+            round_id: 'r',
+            balance: Money.parse('10.00'),
+            transactions: req.transactions.map((t) => ({ id_provider: t.id_provider, id: `op-${t.id_provider}` })),
+          }
+        },
+        rollback: (req) => {
+          seen['/rollback'] = req.session_payload
+          return {
+            balance: Money.parse('10.00'),
+            round_id: 'r',
+            transactions: req.transactions.map((t) => ({ id_provider: t.id_provider, id: '' })),
+          }
+        },
+        finish: (req) => {
+          seen['/finish'] = req.session_payload
+          return { balance: Money.parse('10.00') }
+        },
+      }),
+      { apiSecret: SECRET },
+    )
+    const sp = '"session_payload":"lobby=7;campaign=xmas"'
+    const bodies = {
+      '/balance': `{"account_id":"p","currency":"EUR","game_id":"d",${sp}}`,
+      '/betwin': `{"account_id":"p","currency":"EUR","game_id":"d","round_id":"r","transactions":[{"id_provider":"t","type":"bet","amount":"1.00"}],${sp}}`,
+      '/rollback': `{"account_id":"p","currency":"EUR","game_id":"d","round_id_provider":"r","transactions":[{"id_provider":"rb","type":"rollback","original_id_provider":"t"}],${sp}}`,
+      '/finish': `{"account_id":"p","currency":"EUR","round_id":"r",${sp}}`,
+    } as const
+    for (const [route, body] of Object.entries(bodies)) {
+      const out = await send(s, route as keyof typeof bodies, body)
+      expect(out.status, route).toBe(200)
+    }
+    expect(seen).toEqual({
+      '/balance': 'lobby=7;campaign=xmas',
+      '/betwin': 'lobby=7;campaign=xmas',
+      '/rollback': 'lobby=7;campaign=xmas',
+      '/finish': 'lobby=7;campaign=xmas',
+    })
+
+    const without = await send(s, '/balance', '{"account_id":"p","currency":"EUR","game_id":"d"}')
+    expect(without.status).toBe(200)
+    expect(seen['/balance']).toBeUndefined()
+  })
 })
 
 describe('error envelope', () => {

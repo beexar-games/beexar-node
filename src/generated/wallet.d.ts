@@ -197,6 +197,11 @@ export interface components {
              * @example 7b115688-3849-490a-95bd-7c281d81c64c
              */
             session_id?: string;
+            /**
+             * @description Echo of the launch request's session_payload (beexar extension); present only when the launch sent one. Not sent in /freespins/finish.
+             * @example opaque-operator-data
+             */
+            session_payload?: string;
         };
         PlayerBalanceResponse: {
             /**
@@ -238,6 +243,11 @@ export interface components {
              * @example 7b115688-3849-490a-95bd-7c281d81c64c
              */
             session_id?: string;
+            /**
+             * @description Echo of the launch request's session_payload (beexar extension); present only when the launch sent one. Not sent in /freespins/finish.
+             * @example opaque-operator-data
+             */
+            session_payload?: string;
         };
         RoundBetWinRequestTransaction: {
             /**
@@ -321,6 +331,11 @@ export interface components {
              * @example 7b115688-3849-490a-95bd-7c281d81c64c
              */
             session_id?: string;
+            /**
+             * @description Echo of the launch request's session_payload (beexar extension); present only when the launch sent one. Not sent in /freespins/finish.
+             * @example opaque-operator-data
+             */
+            session_payload?: string;
         };
         RoundRollbackRequestTransaction: {
             /**
@@ -387,6 +402,11 @@ export interface components {
              * @example 7b115688-3849-490a-95bd-7c281d81c64c
              */
             session_id?: string;
+            /**
+             * @description Echo of the launch request's session_payload (beexar extension); present only when the launch sent one. Not sent in /freespins/finish.
+             * @example opaque-operator-data
+             */
+            session_payload?: string;
         };
         RoundFinishResponse: {
             /**
